@@ -1,0 +1,14 @@
+[Unit]
+Description=Network monitor agent
+After=network.target systemd-networkd.service
+
+[Service]
+WorkingDirectory=/opt/network-monitor
+ExecStart=/usr/bin/python3 -m app.main /opt/network-monitor/config/targets.toml
+Restart=always
+RestartSec=3
+# bind() fails until usb0 has its address; Restart=always covers that race
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

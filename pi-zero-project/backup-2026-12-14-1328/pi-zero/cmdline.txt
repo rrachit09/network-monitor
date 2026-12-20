@@ -1,0 +1,2 @@
+root=/dev/mmcblk0p2 rootwait console=tty1 console=ttyAMA0,115200
+root=/dev/mmcblk0p2 rootwait console=tty1 console=ttyAMA0,115200 g_ether.dev_addr=02:00:00:00:00:02 g_ether.host_addr=02:00:00:00:00:01

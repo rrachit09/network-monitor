@@ -1,0 +1,15 @@
+# Re-applies the rules after every boot, once Docker is up.
+# Install: sudo cp allow-pi-forwarding.sh /usr/local/sbin/ && sudo cp allow-pi-forwarding.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now allow-pi-forwarding
+[Unit]
+Description=Allow Pi USB link through Docker's FORWARD policy
+After=docker.service network.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/allow-pi-forwarding.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

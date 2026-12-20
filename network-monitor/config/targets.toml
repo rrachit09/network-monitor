@@ -1,0 +1,24 @@
+# Bind to the Pi's usb0 address only. Never 0.0.0.0.
+[server]
+bind = "192.168.7.2"
+port = 9100
+
+[ping]
+interval = 15
+count = 3
+timeout = 2
+targets = ["192.168.7.1", "1.1.1.1", "8.8.8.8"]   # gateway first: separates "link" from "internet"
+
+[dns]
+interval = 30
+timeout = 2
+servers = ["192.168.7.1", "1.1.1.1"]
+names = ["example.com", "google.com"]
+
+[http]
+interval = 60
+timeout = 5
+urls = ["http://connectivitycheck.gstatic.com/generate_204", "http://example.com/"]
+
+[system]
+interval = 10

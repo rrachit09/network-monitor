@@ -1,0 +1,6 @@
+output/
+dl/
+*.img
+*.xz
+build.log
+backup-*/

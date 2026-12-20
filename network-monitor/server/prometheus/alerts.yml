@@ -1,0 +1,77 @@
+groups:
+  - name: pi-network-monitor
+    rules:
+      - alert: PiAgentDown
+        expr: up{job="pi-network-monitor"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Pi agent not scrapeable"
+          description: "Prometheus cannot read 192.168.7.2:9100: cable, Pi power, or agent down."
+
+      - alert: PiLinkDown
+        expr: network_ping_up{target="192.168.7.1"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Pi cannot reach its gateway"
+          description: "Gateway 192.168.7.1 is not answering pings from the Pi."
+
+      - alert: InternetDown
+        expr: |
+          network_ping_up{target="1.1.1.1"} == 0
+          and on() network_ping_up{target="8.8.8.8"} == 0
+          and on() network_ping_up{target="192.168.7.1"} == 1
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Internet unreachable from the Pi"
+          description: "Gateway is fine but both 1.1.1.1 and 8.8.8.8 fail: problem is beyond the laptop."
+
+      - alert: DNSResolutionFailing
+        expr: network_dns_up == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "DNS failing for {{ $labels.name }} via {{ $labels.server }}"
+          description: "No valid NOERROR answer. Check network_dns_rcode (-1 = no reply, 3 = NXDOMAIN)."
+
+      - alert: HighPacketLoss
+        expr: network_packet_loss_percent{target="1.1.1.1"} > 20
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: "Packet loss to 1.1.1.1 above 20%"
+          description: "Current loss {{ $value }}%."
+
+      - alert: HighLatency
+        expr: network_ping_latency_ms{target="1.1.1.1"} > 150
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: "Latency to 1.1.1.1 above 150 ms"
+          description: "Current RTT {{ $value }} ms."
+
+      - alert: HTTPCheckFailing
+        expr: network_http_up == 0
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: "HTTP check failing: {{ $labels.url }}"
+          description: "No 2xx/3xx response. Check network_http_status (0 = no response at all)."
+
+      - alert: PiHighTemperature
+        expr: pi_temperature_celsius > 70
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Pi SoC above 70 C"
+          description: "Temperature {{ $value }} C."
+
+      - alert: AgentCheckStale
+        expr: time() - netmon_last_run_timestamp_seconds > 180
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Check {{ $labels.check }} has not completed for 3 minutes"
+          description: "A check thread may be hung. Needs the Pi clock to be correct (NTP)."

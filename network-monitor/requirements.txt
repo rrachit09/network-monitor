@@ -1,0 +1,2 @@
+# Runtime: none (stdlib only, Python 3.11+ for tomllib). Dev only:
+pytest

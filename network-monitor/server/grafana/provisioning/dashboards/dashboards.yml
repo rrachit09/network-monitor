@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: network-monitor
+    folder: Network Monitor
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

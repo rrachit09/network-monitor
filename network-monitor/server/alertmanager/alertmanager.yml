@@ -1,0 +1,18 @@
+# Starter config: alerts are grouped and shown in the Alertmanager UI
+# (http://127.0.0.1:9093). No notifications leave this machine yet.
+# Add an email / webhook / Telegram receiver below when you want pushes.
+route:
+  receiver: ui-only
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 2h
+
+receivers:
+  - name: ui-only
+
+inhibit_rules:
+  # If the whole link is down, mute the downstream alerts so you get one clear signal.
+  - source_matchers: [alertname="PiAgentDown"]
+    target_matchers: [severity=~"warning|critical"]
+    equal: []
